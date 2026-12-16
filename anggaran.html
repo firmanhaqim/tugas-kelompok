@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anggaran - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div id="menu" class="sidebar"></div>
+
+    <main class="konten">
+      <h1>📊 Anggaran Bulanan</h1>
+      <p class="sub">Tentukan batas pengeluaran per bulan supaya uang tidak cepat habis.</p>
+
+      <div class="box form-box">
+        <form id="formAnggaran">
+          <label for="batas">Batas pengeluaran bulan ini (Rp)</label>
+          <input type="number" id="batas" min="1" placeholder="contoh: 1200000" required>
+          <button type="submit">Simpan Anggaran</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Pemakaian Anggaran Bulan Ini</h3>
+        <p id="teksAnggaran"></p>
+        <div class="bar-luar"><div class="bar-isi" id="barAnggaran"></div></div>
+        <p id="persenAnggaran"></p>
+        <div id="statusAnggaran" style="margin-top:12px"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    cekLogin();
+    tampilkanMenu("anggaran");
+
+    function tampilAnggaran() {
+      const data = ambilData();
+      const batas = data.anggaran;
+      const terpakai = pengeluaranBulanIni(data);
+
+      if (batas <= 0) {
+        document.getElementById("teksAnggaran").textContent = "Kamu belum mengatur anggaran.";
+        document.getElementById("persenAnggaran").textContent = "";
+        document.getElementById("statusAnggaran").innerHTML = "";
+        aturBar("barAnggaran", 0);
+        return;
+      }
+
+      document.getElementById("batas").value = batas;
+      const persen = Math.round((terpakai / batas) * 100);
+
+      document.getElementById("teksAnggaran").textContent =
+        "Terpakai " + rupiah(terpakai) + " dari " + rupiah(batas);
+      document.getElementById("persenAnggaran").textContent = persen + "% terpakai";
+      aturBar("barAnggaran", persen);
+
+      let status = "";
+      if (persen < 70) {
+        status = '<div class="pesan pesan-hijau">✅ Aman. Sisa anggaran ' + rupiah(batas - terpakai) + ".</div>";
+      } else if (persen < 100) {
+        status = '<div class="pesan pesan-kuning">⚠️ Hati-hati, anggaran hampir habis. Sisa ' + rupiah(batas - terpakai) + ".</div>";
+      } else {
+        status = '<div class="pesan pesan-merah">❌ Anggaran sudah terlewati ' + rupiah(terpakai - batas) + ".</div>";
+      }
+      document.getElementById("statusAnggaran").innerHTML = status;
+    }
+    tampilAnggaran();
+
+    document.getElementById("formAnggaran").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const data = ambilData();
+      data.anggaran = Number(document.getElementById("batas").value);
+      simpanData(data);
+      alert("Anggaran berhasil disimpan!");
+      tampilAnggaran();
+    });
+  </script>
+</body>
+</html>

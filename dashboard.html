@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div id="menu" class="sidebar"></div>
+
+    <main class="konten">
+      <h1>Dashboard</h1>
+      <p class="sub" id="sapaan"></p>
+
+      <div class="kartu-grup">
+        <div class="kartu hijau"><span>Total Pemasukan</span><h2 id="totalMasuk"></h2></div>
+        <div class="kartu merah"><span>Total Pengeluaran</span><h2 id="totalKeluar"></h2></div>
+        <div class="kartu biru"><span>Sisa Saldo</span><h2 id="saldo"></h2></div>
+      </div>
+
+      <div id="peringatan"></div>
+
+      <div class="box">
+        <h3>5 Transaksi Terakhir</h3>
+        <div class="tabel-geser">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Jumlah</th></tr></thead>
+            <tbody id="tabelTerakhir"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    cekLogin();
+    tampilkanMenu("dashboard");
+
+    const user = ambilUserAktif();
+    const data = ambilData();
+    const saldo = hitungSaldo(data);
+
+    document.getElementById("sapaan").textContent = "Halo, " + user.nama + "! Ini ringkasan uangmu.";
+    document.getElementById("totalMasuk").textContent = rupiah(hitungTotal(data, "pemasukan"));
+    document.getElementById("totalKeluar").textContent = rupiah(hitungTotal(data, "pengeluaran"));
+    document.getElementById("saldo").textContent = rupiah(saldo);
+
+    // Peringatan sederhana
+    let pesan = "";
+    if (data.transaksi.length === 0) {
+      pesan = '<div class="pesan pesan-kuning">Belum ada transaksi. Mulai catat di menu Pemasukan atau Pengeluaran ya!</div>';
+    } else if (saldo < 0) {
+      pesan = '<div class="pesan pesan-merah">⚠️ Saldo kamu minus! Pengeluaran lebih besar dari pemasukan.</div>';
+    } else if (data.anggaran > 0 && pengeluaranBulanIni(data) >= data.anggaran) {
+      pesan = '<div class="pesan pesan-merah">⚠️ Pengeluaran bulan ini sudah melewati anggaran!</div>';
+    } else {
+      pesan = '<div class="pesan pesan-hijau">✅ Keuanganmu aman. Terus catat pengeluaranmu!</div>';
+    }
+    document.getElementById("peringatan").innerHTML = pesan;
+
+    isiTabel("tabelTerakhir", urutkanTerbaru(data.transaksi).slice(0, 5), false);
+  </script>
+</body>
+</html>

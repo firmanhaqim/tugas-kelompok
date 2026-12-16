@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Target Tabungan - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div id="menu" class="sidebar"></div>
+
+    <main class="konten">
+      <h1>🎯 Target Tabungan</h1>
+      <p class="sub">Punya barang impian? Tabung sedikit demi sedikit.</p>
+
+      <div class="box">
+        <h3 id="namaTarget">Belum ada target</h3>
+        <p id="teksTabungan"></p>
+        <div class="bar-luar"><div class="bar-isi" id="barTabungan"></div></div>
+        <p id="persenTabungan"></p>
+      </div>
+
+      <div class="kartu-grup">
+        <div class="box form-box" style="flex:1; min-width:260px; margin-bottom:0">
+          <h3>1. Buat / Ubah Target</h3>
+          <form id="formTarget">
+            <label for="nama">Nama target</label>
+            <input type="text" id="nama" placeholder="contoh: Beli laptop" required>
+            <label for="target">Jumlah target (Rp)</label>
+            <input type="number" id="target" min="1" required>
+            <button type="submit">Simpan Target</button>
+          </form>
+        </div>
+
+        <div class="box form-box" style="flex:1; min-width:260px; margin-bottom:0">
+          <h3>2. Menabung</h3>
+          <form id="formTabung">
+            <label for="setoran">Jumlah yang ditabung (Rp)</label>
+            <input type="number" id="setoran" min="1" required>
+            <button type="submit">Tabung Sekarang</button>
+          </form>
+          <p class="sub" style="margin-top:10px; font-size:13px">Uang yang ditabung akan mengurangi saldo.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    cekLogin();
+    tampilkanMenu("tabungan");
+
+    function tampilTabungan() {
+      const tab = ambilData().tabungan;
+      if (tab.target <= 0) {
+        return;
+      }
+      document.getElementById("namaTarget").textContent = tab.nama;
+      document.getElementById("nama").value = tab.nama;
+      document.getElementById("target").value = tab.target;
+
+      const persen = Math.round((tab.terkumpul / tab.target) * 100);
+      document.getElementById("teksTabungan").textContent =
+        "Terkumpul " + rupiah(tab.terkumpul) + " dari " + rupiah(tab.target);
+      document.getElementById("persenTabungan").textContent =
+        persen >= 100 ? "🎉 Target tercapai!" : persen + "% tercapai";
+
+      // untuk tabungan, makin penuh makin bagus (selalu hijau)
+      const bar = document.getElementById("barTabungan");
+      bar.style.width = Math.min(persen, 100) + "%";
+      bar.style.background = "#16a34a";
+    }
+    tampilTabungan();
+
+    document.getElementById("formTarget").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const data = ambilData();
+      data.tabungan.nama = document.getElementById("nama").value.trim();
+      data.tabungan.target = Number(document.getElementById("target").value);
+      simpanData(data);
+      alert("Target tabungan disimpan!");
+      location.reload();
+    });
+
+    document.getElementById("formTabung").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const data = ambilData();
+      const setoran = Number(document.getElementById("setoran").value);
+
+      if (data.tabungan.target <= 0) {
+        alert("Buat target tabungan dulu ya!");
+        return;
+      }
+      if (setoran > hitungSaldo(data)) {
+        alert("Saldo kamu tidak cukup untuk menabung segitu.");
+        return;
+      }
+
+      data.tabungan.terkumpul += setoran;
+      simpanData(data);
+      // dicatat sebagai pengeluaran dengan kategori "Tabungan"
+      tambahTransaksi("pengeluaran", "Tabungan", setoran, tanggalHariIni(), "Setoran: " + data.tabungan.nama);
+      alert("Berhasil menabung!");
+      location.reload();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrasi - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="halaman-auth">
+  <div class="kotak-auth">
+    <h1>📝 Daftar Akun</h1>
+    <p class="sub">Buat akun SakuMahasiswa</p>
+
+    <form id="formDaftar">
+      <label for="nama">Nama Lengkap</label>
+      <input type="text" id="nama" placeholder="Nama kamu" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="contoh: budi@email.com" required>
+
+      <label for="password">Password (minimal 6 karakter)</label>
+      <input type="password" id="password" required>
+
+      <label for="konfirmasi">Ulangi Password</label>
+      <input type="password" id="konfirmasi" required>
+
+      <button type="submit" style="width:100%">Daftar</button>
+    </form>
+
+    <p class="link">Sudah punya akun? <a href="login.html">Login</a></p>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("formDaftar").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      const konfirmasi = document.getElementById("konfirmasi").value;
+
+      if (password.length < 6) {
+        alert("Password minimal 6 karakter!");
+        return;
+      }
+      if (password !== konfirmasi) {
+        alert("Password dan ulangi password tidak sama!");
+        return;
+      }
+
+      const users = ambilUsers();
+      for (let i = 0; i < users.length; i++) {
+        if (users[i].email === email) {
+          alert("Email sudah terdaftar!");
+          return;
+        }
+      }
+
+      // Catatan: untuk belajar, password disimpan apa adanya.
+      // Aplikasi sungguhan harus mengenkripsi password di server.
+      users.push({ nama: nama, email: email, password: password });
+      simpanUsers(users);
+
+      alert("Registrasi berhasil! Silakan login.");
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

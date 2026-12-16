@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengeluaran - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div id="menu" class="sidebar"></div>
+
+    <main class="konten">
+      <h1>🛒 Catat Pengeluaran</h1>
+      <p class="sub">Catat uang yang kamu pakai.</p>
+
+      <div class="box form-box">
+        <p id="infoSaldo" class="pesan pesan-hijau"></p>
+        <form id="formPengeluaran">
+          <label for="tanggal">Tanggal</label>
+          <input type="date" id="tanggal" required>
+
+          <label for="kategori">Kategori</label>
+          <select id="kategori">
+            <option>Makan & Minum</option>
+            <option>Transportasi</option>
+            <option>Kos / Tempat Tinggal</option>
+            <option>Buku & Kuliah</option>
+            <option>Pulsa & Internet</option>
+            <option>Hiburan</option>
+            <option>Lainnya</option>
+          </select>
+
+          <label for="jumlah">Jumlah (Rp)</label>
+          <input type="number" id="jumlah" min="1" placeholder="contoh: 15000" required>
+
+          <label for="catatan">Catatan (boleh kosong)</label>
+          <input type="text" id="catatan" placeholder="contoh: makan siang di kantin">
+
+          <button type="submit">Simpan Pengeluaran</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Pengeluaran Terakhir</h3>
+        <div class="tabel-geser">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Jumlah</th></tr></thead>
+            <tbody id="tabelPengeluaran"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    cekLogin();
+    tampilkanMenu("pengeluaran");
+    document.getElementById("tanggal").value = tanggalHariIni();
+
+    function tampilDaftar() {
+      const data = ambilData();
+      document.getElementById("infoSaldo").textContent = "Sisa saldo kamu: " + rupiah(hitungSaldo(data));
+
+      const hanyaKeluar = [];
+      for (let i = 0; i < data.transaksi.length; i++) {
+        if (data.transaksi[i].jenis === "pengeluaran") {
+          hanyaKeluar.push(data.transaksi[i]);
+        }
+      }
+      isiTabel("tabelPengeluaran", urutkanTerbaru(hanyaKeluar).slice(0, 5), false);
+    }
+    tampilDaftar();
+
+    document.getElementById("formPengeluaran").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const jumlah = Number(document.getElementById("jumlah").value);
+      const saldo = hitungSaldo(ambilData());
+
+      // Cek dulu, jangan sampai saldo minus tanpa sengaja
+      if (jumlah > saldo) {
+        const lanjut = confirm("Jumlah pengeluaran lebih besar dari saldo kamu. Tetap simpan?");
+        if (!lanjut) {
+          return;
+        }
+      }
+
+      tambahTransaksi(
+        "pengeluaran",
+        document.getElementById("kategori").value,
+        jumlah,
+        document.getElementById("tanggal").value,
+        document.getElementById("catatan").value.trim()
+      );
+      alert("Pengeluaran berhasil disimpan!");
+      document.getElementById("jumlah").value = "";
+      document.getElementById("catatan").value = "";
+      tampilDaftar();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div id="menu" class="sidebar"></div>
+
+    <main class="konten">
+      <h1>👤 Profil & Pengaturan</h1>
+      <p class="sub">Kelola akunmu di sini.</p>
+
+      <div class="box form-box">
+        <h3>Data Akun</h3>
+        <p><b>Email:</b> <span id="infoEmail"></span></p>
+        <form id="formNama">
+          <label for="nama">Nama</label>
+          <input type="text" id="nama" required>
+          <button type="submit">Ubah Nama</button>
+        </form>
+      </div>
+
+      <div class="box form-box">
+        <h3>Zona Hati-hati</h3>
+        <p class="sub">Menghapus data akan menghilangkan semua transaksi, anggaran, dan target tabunganmu.</p>
+        <button class="btn-merah" id="btnHapus">Hapus Semua Data Keuangan</button>
+        <br>
+        <button class="btn-merah" onclick="logout()">Keluar (Logout)</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    cekLogin();
+    tampilkanMenu("profil");
+
+    const user = ambilUserAktif();
+    document.getElementById("infoEmail").textContent = user.email;
+    document.getElementById("nama").value = user.nama;
+
+    document.getElementById("formNama").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const users = ambilUsers();
+      for (let i = 0; i < users.length; i++) {
+        if (users[i].email === user.email) {
+          users[i].nama = document.getElementById("nama").value.trim();
+        }
+      }
+      simpanUsers(users);
+      alert("Nama berhasil diubah!");
+    });
+
+    document.getElementById("btnHapus").addEventListener("click", function () {
+      if (confirm("Semua data keuangan akan dihapus. Yakin?")) {
+        localStorage.removeItem("data_" + user.email);
+        alert("Data keuangan sudah dihapus.");
+        window.location.href = "dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div id="menu" class="sidebar"></div>
+
+    <main class="konten">
+      <h1>📜 Riwayat Transaksi</h1>
+      <p class="sub">Semua catatan pemasukan dan pengeluaranmu.</p>
+
+      <div class="box">
+        <label for="filter">Tampilkan:</label>
+        <select id="filter" style="max-width:250px">
+          <option value="semua">Semua transaksi</option>
+          <option value="pemasukan">Pemasukan saja</option>
+          <option value="pengeluaran">Pengeluaran saja</option>
+        </select>
+
+        <div class="tabel-geser" style="margin-top:15px">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Jumlah</th><th>Aksi</th></tr></thead>
+            <tbody id="tabelRiwayat"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    cekLogin();
+    tampilkanMenu("riwayat");
+
+    function tampilRiwayat() {
+      const data = ambilData();
+      const pilihan = document.getElementById("filter").value;
+
+      let hasil = [];
+      for (let i = 0; i < data.transaksi.length; i++) {
+        if (pilihan === "semua" || data.transaksi[i].jenis === pilihan) {
+          hasil.push(data.transaksi[i]);
+        }
+      }
+      isiTabel("tabelRiwayat", urutkanTerbaru(hasil), true);
+    }
+
+    document.getElementById("filter").addEventListener("change", tampilRiwayat);
+    tampilRiwayat();
+  </script>
+</body>
+</html>

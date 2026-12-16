@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div id="menu" class="sidebar"></div>
+
+    <main class="konten">
+      <h1>📈 Laporan Keuangan</h1>
+      <p class="sub">Lihat ke mana uangmu paling banyak terpakai.</p>
+
+      <div class="box">
+        <label for="periode">Periode:</label>
+        <select id="periode" style="max-width:250px">
+          <option value="bulan">Bulan ini</option>
+          <option value="semua">Semua waktu</option>
+        </select>
+      </div>
+
+      <div class="kartu-grup">
+        <div class="kartu hijau"><span>Pemasukan</span><h2 id="lapMasuk"></h2></div>
+        <div class="kartu merah"><span>Pengeluaran</span><h2 id="lapKeluar"></h2></div>
+        <div class="kartu biru"><span>Selisih</span><h2 id="lapSelisih"></h2></div>
+      </div>
+
+      <div class="box">
+        <h3>Pengeluaran per Kategori</h3>
+        <div class="tabel-geser">
+          <table>
+            <thead><tr><th>Kategori</th><th>Total</th><th>Persen</th><th style="width:35%">Grafik</th></tr></thead>
+            <tbody id="tabelKategori"></tbody>
+          </table>
+        </div>
+        <p id="infoTerboros" style="margin-top:15px"></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    cekLogin();
+    tampilkanMenu("laporan");
+
+    function tampilLaporan() {
+      const data = ambilData();
+      const periode = document.getElementById("periode").value;
+      const bulanIni = tanggalHariIni().slice(0, 7);
+
+      let totalMasuk = 0;
+      let totalKeluar = 0;
+      const perKategori = {};   // contoh: { "Transportasi": 50000 }
+
+      for (let i = 0; i < data.transaksi.length; i++) {
+        const t = data.transaksi[i];
+        if (periode === "bulan" && t.tanggal.slice(0, 7) !== bulanIni) {
+          continue;   // lewati kalau bukan bulan ini
+        }
+        if (t.jenis === "pemasukan") {
+          totalMasuk += t.jumlah;
+        } else {
+          totalKeluar += t.jumlah;
+          if (!perKategori[t.kategori]) {
+            perKategori[t.kategori] = 0;
+          }
+          perKategori[t.kategori] += t.jumlah;
+        }
+      }
+
+      document.getElementById("lapMasuk").textContent = rupiah(totalMasuk);
+      document.getElementById("lapKeluar").textContent = rupiah(totalKeluar);
+      document.getElementById("lapSelisih").textContent = rupiah(totalMasuk - totalKeluar);
+
+      // ubah object jadi array supaya bisa diurutkan
+      const daftar = [];
+      for (const nama in perKategori) {
+        daftar.push({ nama: nama, total: perKategori[nama] });
+      }
+      daftar.sort(function (a, b) { return b.total - a.total; });
+
+      let html = "";
+      if (daftar.length === 0) {
+        html = '<tr><td colspan="4" class="kosong">Belum ada pengeluaran</td></tr>';
+        document.getElementById("infoTerboros").textContent = "";
+      }
+      for (let i = 0; i < daftar.length; i++) {
+        const persen = Math.round((daftar[i].total / totalKeluar) * 100);
+        html += "<tr><td>" + aman(daftar[i].nama) + "</td><td>" + rupiah(daftar[i].total) + "</td><td>" + persen + "%</td>";
+        html += '<td><div class="bar-luar" style="margin:0"><div class="bar-isi" style="width:' + persen + '%"></div></div></td></tr>';
+      }
+      document.getElementById("tabelKategori").innerHTML = html;
+
+      if (daftar.length > 0) {
+        document.getElementById("infoTerboros").textContent =
+          "💡 Pengeluaran terbesarmu ada di kategori \"" + daftar[0].nama + "\".";
+      }
+    }
+
+    document.getElementById("periode").addEventListener("change", tampilLaporan);
+    tampilLaporan();
+  </script>
+</body>
+</html>

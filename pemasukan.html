@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pemasukan - SakuMahasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div id="menu" class="sidebar"></div>
+
+    <main class="konten">
+      <h1>💰 Catat Pemasukan</h1>
+      <p class="sub">Catat uang yang kamu terima.</p>
+
+      <div class="box form-box">
+        <form id="formPemasukan">
+          <label for="tanggal">Tanggal</label>
+          <input type="date" id="tanggal" required>
+
+          <label for="kategori">Sumber Uang</label>
+          <select id="kategori">
+            <option>Uang Saku</option>
+            <option>Beasiswa</option>
+            <option>Kerja Part-time</option>
+            <option>Hadiah</option>
+            <option>Lainnya</option>
+          </select>
+
+          <label for="jumlah">Jumlah (Rp)</label>
+          <input type="number" id="jumlah" min="1" placeholder="contoh: 1500000" required>
+
+          <label for="catatan">Catatan (boleh kosong)</label>
+          <input type="text" id="catatan" placeholder="contoh: kiriman bulan Desember">
+
+          <button type="submit">Simpan Pemasukan</button>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>Pemasukan Terakhir</h3>
+        <div class="tabel-geser">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Jumlah</th></tr></thead>
+            <tbody id="tabelPemasukan"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    cekLogin();
+    tampilkanMenu("pemasukan");
+    document.getElementById("tanggal").value = tanggalHariIni();
+
+    function tampilDaftar() {
+      const data = ambilData();
+      const hanyaMasuk = [];
+      for (let i = 0; i < data.transaksi.length; i++) {
+        if (data.transaksi[i].jenis === "pemasukan") {
+          hanyaMasuk.push(data.transaksi[i]);
+        }
+      }
+      isiTabel("tabelPemasukan", urutkanTerbaru(hanyaMasuk).slice(0, 5), false);
+    }
+    tampilDaftar();
+
+    document.getElementById("formPemasukan").addEventListener("submit", function (e) {
+      e.preventDefault();
+      tambahTransaksi(
+        "pemasukan",
+        document.getElementById("kategori").value,
+        document.getElementById("jumlah").value,
+        document.getElementById("tanggal").value,
+        document.getElementById("catatan").value.trim()
+      );
+      alert("Pemasukan berhasil disimpan!");
+      document.getElementById("jumlah").value = "";
+      document.getElementById("catatan").value = "";
+      tampilDaftar();
+    });
+  </script>
+</body>
+</html>
