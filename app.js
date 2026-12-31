@@ -178,7 +178,7 @@ function aturBar(idBar, persen) {
   const bar = document.getElementById(idBar);
   bar.style.width = lebar + "%";
   if (persen < 70) {
-    bar.style.background = "#16a34a";   // hijau
+    bar.style.background = "#10B981";   // hijau
   } else if (persen < 100) {
     bar.style.background = "#f59e0b";   // kuning
   } else {
@@ -189,20 +189,20 @@ function aturBar(idBar, persen) {
 // ---------- Menu samping ----------
 function tampilkanMenu(halamanAktif) {
   const daftar = [
-    ["dashboard", "dashboard.html", "🏠 Dashboard"],
-    ["pemasukan", "pemasukan.html", "💰 Pemasukan"],
-    ["pengeluaran", "pengeluaran.html", "🛒 Pengeluaran"],
-    ["riwayat", "riwayat.html", "📜 Riwayat"],
-    ["anggaran", "anggaran.html", "📊 Anggaran"],
-    ["tabungan", "tabungan.html", "🎯 Tabungan"],
-    ["laporan", "laporan.html", "📈 Laporan"],
-    ["profil", "profil.html", "👤 Profil"]
+    ["dashboard", "dashboard.html", "Dashboard"],
+    ["pemasukan", "pemasukan.html", "Pemasukan"],
+    ["pengeluaran", "pengeluaran.html", "Pengeluaran"],
+    ["riwayat", "riwayat.html", "Riwayat"],
+    ["anggaran", "anggaran.html", "Anggaran"],
+    ["tabungan", "tabungan.html", "Tabungan"],
+    ["laporan", "laporan.html", "Laporan"],
+    ["profil", "profil.html", "Profil"]
   ];
-  let html = "<h2>💼 SakuMahasiswa</h2>";
+  let html = "<h2>SakuMahasiswa</h2>";
   for (let i = 0; i < daftar.length; i++) {
     const kelas = daftar[i][0] === halamanAktif ? "aktif" : "";
     html += '<a class="' + kelas + '" href="' + daftar[i][1] + '">' + daftar[i][2] + "</a>";
   }
-  html += '<a href="#" onclick="logout()">🚪 Keluar</a>';
+  html += '<a href="#" onclick="logout()">Keluar</a>';
   document.getElementById("menu").innerHTML = html;
 }
