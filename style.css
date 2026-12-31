@@ -7,8 +7,9 @@
 }
 
 body {
-  background: #f1f5f9;
-  color: #1e293b;
+  min-height: 100vh;
+  background: #F8FAFC;
+  color: #172554;
 }
 
 h1 {
@@ -59,48 +60,32 @@ h1 {
   font-weight: bold;
 }
 
-/* ----- Layout utama (menu kiri + isi kanan) ----- */
-.layout {
-  display: flex;
-  min-height: 100vh;
-}
-
+/* ----- Navbar kaca di atas ----- */
 .sidebar {
-  width: 220px;
-  background: #14532d;
-  padding: 20px 0;
-  flex-shrink: 0;
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 1180px;
+  margin: 12px auto 0;
+  padding: 10px 14px;
+  overflow-x: auto;
+  white-space: nowrap;
+  background: rgba(23, 37, 84, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(23, 37, 84, 0.2);
 }
+.sidebar h2 { color: #fff; font-size: 17px; margin-right: auto; padding: 0 16px 0 6px; }
+.sidebar a { color: #dbe3f5; text-decoration: none; font-size: 14px; padding: 8px 11px; border-radius: 9px; }
+.sidebar a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.sidebar a.aktif { background: rgba(255, 255, 255, 0.9); color: #172554; font-weight: bold; }
 
-.sidebar h2 {
-  color: white;
-  font-size: 18px;
-  padding: 0 20px 20px 20px;
-}
-
-.sidebar a {
-  display: block;
-  color: #bbf7d0;
-  text-decoration: none;
-  padding: 12px 20px;
-  font-size: 15px;
-}
-
-.sidebar a:hover {
-  background: #166534;
-  color: white;
-}
-
-.sidebar a.aktif {
-  background: #22c55e;
-  color: white;
-  font-weight: bold;
-}
-
-.konten {
-  flex: 1;
-  padding: 25px;
-}
+.konten { max-width: 1180px; margin: 0 auto; padding: 25px 14px; }
 
 /* ----- Kartu ringkasan ----- */
 .kartu-grup {
@@ -279,26 +264,26 @@ td {
   color: #991b1b;
 }
 
-/* ----- Tampilan HP ----- */
-@media (max-width: 700px) {
-  .layout {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    padding: 10px;
-  }
-
-  .sidebar h2 {
-    width: 100%;
-    padding: 5px 10px;
-  }
-
-  .sidebar a {
-    padding: 8px 10px;
-    font-size: 13px;
-  }
+/* ----- Layar sempit ----- */
+@media (max-width: 1100px) {
+  .sidebar { flex-wrap: wrap; margin: 8px; top: 8px; overflow: visible; }
+  .sidebar h2 { width: 100%; padding-bottom: 4px; }
+  .sidebar a { font-size: 13px; padding: 6px 9px; }
 }
+
+/* ----- Warna: Modern Student Finance ----- */
+h1, h3, th, label { color: #172554; }
+.kartu { background: #fff; color: #172554; border: 1px solid #e2e8f0; border-top: 4px solid #172554; }
+.kartu.hijau { border-top-color: #10B981; }
+.kartu.hijau h2 { color: #047857; }
+.kartu.merah { border-top-color: #dc2626; }
+.kartu.merah h2 { color: #b91c1c; }
+button, .btn { background: #10B981; color: #172554; font-weight: bold; }
+button:hover { background: #34d399; }
+.btn-merah, .btn-kecil { background: #dc2626; color: #fff; }
+.btn-merah:hover, .btn-kecil:hover { background: #b91c1c; }
+th { background: #f1f5f9; }
+.plus { color: #047857; }
+.halaman-auth { background: #F8FAFC; }
+.kotak-auth h1, .kotak-auth a { color: #172554; }
+.pesan-hijau { background: #d1fae5; color: #065f46; }
